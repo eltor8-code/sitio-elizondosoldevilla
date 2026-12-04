@@ -490,3 +490,34 @@
   }
   .faq details[open] summary::after { content: "−"; }
   .faq details p { margin: 0 0 1.1rem; color: var(--gris); }
+
+  /* ---------- tabla (jornada) ---------- */
+  .tabla-env { overflow-x: auto; border-radius: 14px; border: 1px solid var(--regla); background: var(--papel); box-shadow: var(--sombra); max-width: 44rem; }
+  .tabla { width: 100%; border-collapse: collapse; font-size: .98rem; }
+  .tabla th, .tabla td { padding: .9rem 1.1rem; text-align: left; border-bottom: 1px solid var(--regla); }
+  .tabla th { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gris-tenue); font-weight: 600; }
+  .tabla td:first-child { font: 700 1.1rem/1 var(--serif); }
+  .tabla tbody tr:last-child td { border-bottom: 0; }
+  .tabla tr.hoy td { background: rgba(193,154,62,.12); }
+  .tabla tr.hoy td:first-child { color: var(--oro-hondo); }
+
+  /* ---------- diagnóstico ---------- */
+  .diagnostico { display: grid; gap: 1.4rem; max-width: 52rem; }
+  .frente { margin: 0; padding: 1.4rem 1.4rem 1rem; border: 1px solid var(--regla); border-radius: 14px; background: var(--papel); }
+  .frente legend { padding: 0 .5rem; display: flex; gap: .7rem; align-items: baseline; }
+  .frente legend span { font: 700 1.2rem/1.2 var(--serif); }
+  .frente legend small { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gris-tenue); }
+  .casillas { margin: .4rem 0 0; padding: 0; list-style: none; display: grid; gap: .3rem; }
+  .casilla { display: flex; gap: .85rem; align-items: flex-start; padding: .75rem .6rem; border-radius: 10px; cursor: pointer; }
+  .casilla:hover { background: rgba(193,154,62,.07); }
+  .casilla input { margin-top: .2rem; width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--oro-hondo); }
+  .casilla b { display: block; font-weight: 500; }
+  .casilla small { display: block; margin-top: .2rem; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--gris-tenue); }
+  .casilla:has(input:checked) { background: rgba(193,154,62,.12); }
+  .diag-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; }
+  .resumen { margin-top: 2rem; max-width: 52rem; padding: 1.8rem; border-radius: 16px; background: var(--papel); border: 1px solid rgba(193,154,62,.45); box-shadow: var(--sombra); }
+  .resumen .rotulo { color: var(--oro-hondo); }
+  .resumen h3 { margin: 1.3rem 0 .5rem; font: 700 1.1rem/1.3 var(--serif); }
+  .resumen ul { margin: 0; padding-left: 1.1rem; color: var(--gris); }
+  .resumen li { margin: .3rem 0; }
+  .resumen li small { color: var(--gris-tenue); }

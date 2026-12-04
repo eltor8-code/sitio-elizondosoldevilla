@@ -190,6 +190,60 @@
     });
   }
 
+  // --- diagnóstico preventivo: arma el resumen en el dispositivo; no guarda nada ---
+  var diag = document.getElementById("diagnostico");
+  if (diag) {
+    var cajas = [].slice.call(diag.querySelectorAll("input[type=checkbox]"));
+    var cuenta = document.getElementById("d-cuenta");
+    var resumen = document.getElementById("d-resumen");
+    var textoPlano = "";
+    var contar = function () { cuenta.textContent = cajas.filter(function (c) { return c.checked; }).length; };
+    cajas.forEach(function (c) { c.addEventListener("change", contar); });
+    var esc = function (s) { return s.replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); };
+    diag.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var marcadas = cajas.filter(function (c) { return c.checked; });
+      var porFrente = {};
+      marcadas.forEach(function (c) {
+        var f = c.getAttribute("data-frente");
+        (porFrente[f] = porFrente[f] || []).push({ t: c.parentNode.querySelector("b").textContent, ley: c.getAttribute("data-ley") });
+      });
+      var html = "", txt = [];
+      Object.keys(porFrente).forEach(function (f) {
+        html += "<h3>" + esc(f) + " (" + porFrente[f].length + ")</h3><ul>";
+        txt.push("\n" + f.toUpperCase());
+        porFrente[f].forEach(function (p) {
+          html += "<li>" + esc(p.t) + " <small>· " + esc(p.ley) + "</small></li>";
+          txt.push("- " + p.t + " (" + p.ley + ")");
+        });
+        html += "</ul>";
+      });
+      document.getElementById("d-titulo").textContent = marcadas.length
+        ? marcadas.length + (marcadas.length === 1 ? " punto que conviene revisar" : " puntos que conviene revisar")
+        : "No marcó ninguna situación";
+      document.getElementById("d-lista").innerHTML = marcadas.length
+        ? html
+        : "<p class=\"intro\" style=\"margin:0\">Aun así, un diagnóstico confirma que lo que se ve bien también está bien documentado.</p>";
+      textoPlano = "Diagnóstico preventivo: " + marcadas.length + " de " + cajas.length + " situaciones marcadas.\n" + txt.join("\n");
+      resumen.hidden = false;
+      resumen.scrollIntoView({ behavior: reducir ? "auto" : "smooth", block: "start" });
+    });
+    var mensaje = function () {
+      var n = document.getElementById("d-nombre").value.trim();
+      var em = document.getElementById("d-empresa").value.trim();
+      return "Hola, quiero agendar un diagnóstico preventivo." +
+        (n ? "\nNombre: " + n : "") + (em ? "\nEmpresa: " + em : "") + "\n\n" + textoPlano;
+    };
+    document.getElementById("d-whats").addEventListener("click", function () {
+      window.open(linkWhats(mensaje()), "_blank", "noopener");
+    });
+    document.getElementById("d-correo").addEventListener("click", function () {
+      var em = document.getElementById("d-empresa").value.trim();
+      window.location.href = "mailto:" + CORREO + "?subject=" +
+        encodeURIComponent("Diagnóstico preventivo" + (em ? " — " + em : "")) + "&body=" + encodeURIComponent(mensaje());
+    });
+  }
+
   var anio = document.getElementById("anio");
   if (anio) anio.textContent = new Date().getFullYear();
 })();
