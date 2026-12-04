@@ -86,7 +86,7 @@
   }
   .nav.solida { background: rgba(14, 27, 46, .97); box-shadow: 0 1px 0 rgba(193,154,62,.25); }
   .nav .env { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .marca { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: #fff; }
+  .marca { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: #fff; flex: none; }
   .logo { height: 3.5rem; width: auto; }
   @media (max-width: 560px) { .logo { height: 2.9rem; } }
   .logo-lema { width: 15rem; height: auto; margin: 0 0 1rem; }
@@ -104,7 +104,7 @@
     width: 2.75rem; height: 2.75rem; border-radius: 8px;
   }
   .hamburguesa svg { width: 1.6rem; height: 1.6rem; }
-  @media (max-width: 1180px) {
+  @media (max-width: 1340px) {
     .hamburguesa { display: grid; place-items: center; }
     .menu {
       position: fixed; inset: var(--nav-alto) 0 auto 0;
@@ -423,7 +423,7 @@
   .idiomas a:hover { color: var(--oro-claro); }
   .idiomas [aria-current="page"] { color: var(--oro); }
   .idiomas .sep { padding: 0; color: rgba(255,255,255,.3); }
-  @media (max-width: 1180px) {
+  @media (max-width: 1340px) {
     .idiomas { padding: .9rem 0 0; gap: .4rem; font-size: .9rem; }
   }
 
@@ -535,3 +535,37 @@
 
 /* Industrias: separar los dos párrafos de cada tarjeta */
 .puntos-lista li p + p { margin-top: .6rem; }
+
+/* ---------- calculadora de finiquito ---------- */
+.calc { max-width: 52rem; display: grid; gap: 1.4rem; }
+.calc .campo select {
+  width: 100%; padding: .75rem .85rem; border-radius: 9px;
+  border: 1px solid var(--regla); background: var(--fondo); color: var(--texto);
+  font: 1rem/1.4 var(--sans);
+}
+.calc .campo select:focus { outline: 2px solid var(--oro); outline-offset: 0; border-color: transparent; }
+.afinar { border: 1px solid var(--regla); border-radius: 14px; padding: 1rem 1.2rem; }
+.afinar summary { cursor: pointer; font-weight: 600; }
+.afinar[open] summary { margin-bottom: 1rem; }
+.afinar .casillas { margin-top: 1rem; }
+.calc-res { max-width: 60rem; }
+.calc-datos { color: var(--gris); font-size: .92rem; }
+.calc-tabla td small { display: block; margin-top: .2rem; font-size: .74rem; color: var(--gris-tenue); }
+.calc-tabla td:nth-child(2) { font-size: .86rem; color: var(--gris); }
+.calc-tabla .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.calc-tabla .total td { font-weight: 700; border-top: 2px solid var(--regla); }
+.calc-tabla .total--neto td { color: var(--oro-hondo); font-size: 1.08rem; }
+.calc-acciones { margin-top: 1.5rem; }
+.calc-acciones .btn--linea { border: 1px solid var(--regla); background: transparent; color: var(--texto); cursor: pointer; }
+@media (max-width: 700px) {
+  .calc-tabla thead { display: none; }
+  .calc-tabla tr, .calc-tabla td { display: block; width: auto; }
+  .calc-tabla td { border-bottom: 0; padding: .3rem 1rem; }
+  .calc-tabla td:first-child { padding-top: .9rem; }
+  .calc-tabla td:last-child { padding-bottom: .9rem; border-bottom: 1px solid var(--regla); text-align: left; }
+}
+@media print {
+  header, footer, .portada, .calc, .llamada, .calc-acciones, a.whats, .flotante { display: none !important; }
+  .calc-res { box-shadow: none; border: 0; }
+}
+.calc-tabla td:first-child { width: 14rem; font-size: 1rem; line-height: 1.25; }
