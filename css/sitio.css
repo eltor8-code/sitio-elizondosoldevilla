@@ -444,6 +444,7 @@
 
   /* ---------- puertas de entrada (inicio) ---------- */
   .puertas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+  @media (min-width: 901px) { .puertas--4 { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 900px) { .puertas { grid-template-columns: 1fr; } }
   .puerta {
     display: flex; flex-direction: column; gap: .4rem; text-decoration: none;
