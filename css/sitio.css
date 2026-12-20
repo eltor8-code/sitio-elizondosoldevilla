@@ -338,6 +338,12 @@
   }
   .paso h3 { margin: 0 0 .4rem; font: 700 1.12rem/1.3 var(--serif); }
   .paso p { margin: 0; color: var(--gris); font-size: .93rem; }
+  .paso .ley { display: block; margin-top: .6rem; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gris-tenue); }
+  .pasos--3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 980px) { .pasos--3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .pasos--3 { grid-template-columns: 1fr; } }
+  .puntos-lista + .pasos { margin-top: 2.2rem; }
+  .seccion--papel .paso { background: #fff; }
 
   /* ---------- contacto ---------- */
   .contacto { background: var(--marino); color: #fff; }
