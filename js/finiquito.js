@@ -7,9 +7,11 @@
  *    despido injustificado, con ISR estimado. La usa el visitante del sitio.
  * 3. Datos: los captura el visitante y no salen de su navegador (semáforo verde).
  * 4. Dónde vive: calculadora-finiquito.html; se dispara a mano.
- * 5. Cómo se nota que falló: las tablas solo cubren bajas en 2026. Una fecha fuera de
- *    rango no se calcula y lo dice. Actualizar salario mínimo y tarifa en enero y UMA
- *    en febrero (eventos en Google Calendar).
+ * 5. Cómo se nota que falló: las tablas cubren bajas del 1-ene-2026 al 31-ene-2027. Una
+ *    fecha fuera de rango no se calcula y lo dice. Cuando el INEGI publique la UMA 2027
+ *    (rige desde el 1-feb-2027): agregar su renglón AL PRINCIPIO de UMA (se toma el primero que
+ *    cumpla) con subsidioPct 0.1713 y mover BAJA_HASTA a 2027-12-31. La fecha límite también
+ *    está escrita en el mensaje de fuera de rango y en calculadora-finiquito.html. Salario mínimo, tarifa y subsidio se revisan cada diciembre.
  *
  * Fuentes cotejadas el 4-dic-2026:
  * - LFT, última reforma DOF 14-05-2026: Arts. 48, 50, 76, 79, 80, 84, 87, 89, 162, 485, 486.
@@ -20,22 +22,35 @@
  * - CPEUM, Tercero transitorio del decreto de desindexación (DOF 27-01-2016): las
  *   exenciones expresadas en salario mínimo se calculan con UMA.
  * - Salario mínimo 2026: DOF 9-12-2025 (CONASAMI). UMA 2026: DOF 9-01-2026 (INEGI).
+ *
+ * Valores 2027, cotejados en el DOF el 29-dic-2026:
+ * - Salario mínimo: DOF 21-12-2026 (CONASAMI, nota 5808309).
+ * - Subsidio para el empleo: DOF 28-12-2026, vespertina (nota 5809124): 17.13 % de la UMA
+ *   mensual; en enero de 2027, 17.82 % (Segundo transitorio); tope de ingresos $12,699.39.
+ * - Anexo 8 RMF 2027 (DOF 29-12-2026, vespertina, nota 5809324), B.V: igual a la de 2026.
  */
 (function (root) {
   "use strict";
 
   var BAJA_DESDE = "2026-01-01";
-  var BAJA_HASTA = "2026-12-31";
+  var BAJA_HASTA = "2027-01-31";
 
-  var SM_2026 = { general: 315.04, zlfn: 440.87 };
+  var SM = {
+    2026: { general: 315.04, zlfn: 440.87 },
+    2027: { general: 348.12, zlfn: 462.91 },
+  };
 
   var UMA = [
+    { desde: "2027-01-01", diaria: 117.31, mensual: 3566.22, subsidioPct: 0.1782 },
     { desde: "2026-02-01", diaria: 117.31, mensual: 3566.22, subsidioPct: 0.1502 },
     { desde: "2025-02-01", diaria: 113.14, mensual: 3439.46, subsidioPct: 0.1559 },
   ];
-  var TOPE_SUBSIDIO = 11492.66;
+  var SUBSIDIO = {
+    2026: { tope: 11492.66, dof: "31-dic-2025" },
+    2027: { tope: 12699.39, dof: "28-dic-2026" },
+  };
 
-  // Anexo 8 RMF 2026, B.V, tarifa mensual (Art. 96 LISR).
+  // Anexo 8 RMF 2026 y RMF 2027, B.V, tarifa mensual (Art. 96 LISR): los mismos importes los dos años.
   var TARIFA = [
     [0.01, 0.0, 0.0192],
     [844.6, 16.22, 0.064],
@@ -113,8 +128,10 @@
     var tipo = e.tipo;
     if (!TIPOS[tipo]) throw new Error("Elija el tipo de separación.");
     if (!e.fechaIngreso || !e.fechaBaja) throw new Error("Indique la fecha de ingreso y la fecha de baja.");
+    var F = /^\d{4}-\d{2}-\d{2}$/;
+    if (!F.test(e.fechaIngreso) || !F.test(e.fechaBaja)) throw new Error("Revise las fechas: no se pudieron leer.");
     if (e.fechaBaja < BAJA_DESDE || e.fechaBaja > BAJA_HASTA)
-      throw new Error("Por ahora la calculadora solo cubre bajas del 1 de enero al 31 de diciembre de 2026, porque el salario mínimo, la UMA y la tarifa del ISR cambian cada año. Para otra fecha, escríbanos.");
+      throw new Error("Por ahora la calculadora solo cubre bajas del 1 de enero de 2026 al 31 de enero de 2027, porque el salario mínimo, la UMA y las reglas del ISR se actualizan cada año y la UMA de 2027 rige a partir del 1 de febrero. Para otra fecha, escríbanos.");
     var ing = fecha(e.fechaIngreso), baja = fecha(e.fechaBaja);
     if (isNaN(ing.getTime()) || isNaN(baja.getTime())) throw new Error("Revise las fechas: no se pudieron leer.");
     if (ing.getFullYear() < 1950) throw new Error("Revise la fecha de ingreso: es anterior a 1950.");
@@ -125,9 +142,14 @@
     var cuota = e.periodo === "diario" ? monto : (e.periodo === "semanal" ? monto / 7 : monto / 30); // Art. 89, último párrafo
     var mensual = cuota * 30;
     var zona = e.zona === "zlfn" ? "zlfn" : "general";
-    var sm = SM_2026[zona];
+    var anioBaja = baja.getFullYear();
+    var sm = SM[anioBaja][zona];
+    var TOPE_SUBSIDIO = SUBSIDIO[anioBaja].tope;
+    // El mínimo mensual oficial (diario × 365 / 12, o × 30.4) dividido entre 30 da más que el mínimo diario: es salario mínimo.
+    var minimoMensual = !(e.periodo === "diario" || e.periodo === "semanal") && (Math.abs(monto - sm * 365 / 12) <= 1 || Math.abs(monto - sm * 30.4) <= 1);
+    if (minimoMensual) { cuota = sm; mensual = cuota * 30; }
     if (cuota < sm - 0.001)
-      throw new Error("El salario diario que resulta de lo capturado (" + mx(r2(cuota)) + ") es menor al salario mínimo de 2026 en esa zona (" + mx(sm) + "). El salario mínimo es la cantidad menor que debe recibir en efectivo el trabajador por los servicios prestados en una jornada de trabajo (Art. 90 LFT). Revise el dato; si el trabajador tiene jornada reducida o cobra por hora, esta calculadora no cubre su caso: escríbanos.");
+      throw new Error("El salario diario que resulta de lo capturado (" + mx(r2(cuota)) + ") es menor al salario mínimo de " + anioBaja + " en esa zona (" + mx(sm) + "). El salario mínimo es la cantidad menor que debe recibir en efectivo el trabajador por los servicios prestados en una jornada de trabajo (Art. 90 LFT). Revise el dato; si el trabajador tiene jornada reducida o cobra por hora, esta calculadora no cubre su caso: escríbanos.");
 
     if (e.vacTomadas === "" || e.vacTomadas === null || e.vacTomadas === undefined || isNaN(Number(e.vacTomadas)))
       throw new Error("Indique cuántos días de vacaciones del último año cumplido ya disfrutó o se le pagaron (cero si ninguno).");
@@ -139,8 +161,13 @@
       conceptos.push({ clave: clave, concepto: concepto, detalle: detalle, fundamento: fundamento, importe: r2(importe), tipoIngreso: tipoIngreso });
     }
 
+    if (minimoMensual)
+      avisos.push("La cantidad capturada equivale al salario mínimo mensual de " + anioBaja + ", así que se calculó con el salario mínimo diario de " + mx(sm) + ".");
+
     // Salarios devengados
     var diasPend = Math.max(0, Number(e.diasPendientes) || 0);
+    if (baja.getMonth() === 0 && diasPend > baja.getDate() && ing.getFullYear() < anioBaja)
+      avisos.push("Capturó más días sin pagar que los transcurridos en enero de " + anioBaja + ". Los de diciembre se pagan con el salario que tenía entonces; aquí todos se calcularon con el salario capturado. Si le subió el sueldo en enero, ajuste la diferencia.");
     if (diasPend > 0) add("salarios", "Salarios devengados no pagados", diasPend + " día(s) × " + mx(cuota), "Arts. 82 y 89 LFT", diasPend * cuota, "salarioDev");
 
     // Vacaciones
@@ -168,10 +195,12 @@
     // Aguinaldo
     var diasAg = Math.max(15, Number(e.diasAguinaldo) || 15);
     if (e.aguinaldoPagado) {
-      avisos.push("Marcó que el aguinaldo de 2026 ya se pagó, por eso no aparece en el cálculo.");
+      avisos.push("Marcó que el aguinaldo de " + anioBaja + " ya se pagó, por eso no aparece en el cálculo.");
     } else {
-      add("aguinaldo", "Aguinaldo proporcional", diasAg + " días × " + a.diasAguinaldo + " / " + a.baseAguinaldo + " días trabajados en 2026 hasta la baja × " + mx(cuota), "Art. 87 LFT", diasAg * a.diasAguinaldo / a.baseAguinaldo * cuota, "aguinaldo");
+      add("aguinaldo", "Aguinaldo proporcional", diasAg + " días × " + a.diasAguinaldo + " / " + a.baseAguinaldo + " días trabajados en " + anioBaja + " hasta la baja × " + mx(cuota), "Art. 87 LFT", diasAg * a.diasAguinaldo / a.baseAguinaldo * cuota, "aguinaldo");
     }
+    if (baja.getMonth() === 0 && ing.getFullYear() < anioBaja)
+      avisos.push("Este cálculo no incluye el aguinaldo de " + (anioBaja - 1) + ". Si todavía se debe, completo o en proporción a lo trabajado ese año (Art. 87 LFT), súmelo al total bruto. El ISR y el neto también cambian, porque la exención del aguinaldo es una sola por año de calendario (Art. 93 fr. XIV LISR).");
     if (Number(e.diasAguinaldo) > 0 && Number(e.diasAguinaldo) < 15)
       avisos.push("El aguinaldo de ley es de cuando menos quince días de salario (Art. 87 LFT). Se calculó con 15.");
 
@@ -230,7 +259,7 @@
     var gravSep = separacion - exSep;
 
     if (!alMinimo && (ordinario + aguinaldo + primaV) > 0)
-      avisos.push("Para el ISR se tomó como ingreso del mes de la baja el sueldo de ese mes hasta el día de la baja más lo gravado del finiquito, y se restó la retención estimada del sueldo que ya se pagó en nómina. Su contador la ajusta con la nómina real del mes. Las exenciones del aguinaldo y la prima vacacional son por año de calendario: si en 2026 ya se le pagó alguna de esas prestaciones, la parte exenta es menor.");
+      avisos.push("Para el ISR se tomó como ingreso del mes de la baja el sueldo de ese mes hasta el día de la baja más lo gravado del finiquito, y se restó la retención estimada del sueldo que ya se pagó en nómina. Su contador la ajusta con la nómina real del mes. Las exenciones del aguinaldo y la prima vacacional son por año de calendario: si en " + anioBaja + " ya se le pagó alguna de esas prestaciones, la parte exenta es menor.");
     if (alMinimo) {
       isr = { estimado: false, alMinimo: true };
       avisos.push("El trabajador gana el salario mínimo. El Art. 96 LISR ordena no retener ISR a quien en el mes únicamente percibe un salario mínimo, y el Art. 93 fr. I LISR exenta sus prestaciones distintas del salario, como el aguinaldo y la prima vacacional, cuando no pasan de los mínimos de ley. En el mes de la baja recibe más que su salario, así que puede haber retención por las vacaciones pagadas y por la parte de la indemnización y de la prima de antigüedad que pase de 90 UMA por año de servicio (Art. 93 fr. XIII LISR): la determina su contador. Por eso aquí no se estima.");
@@ -265,7 +294,7 @@
       }
       isr = {
         estimado: true,
-        uma: uma,
+        uma: uma, anio: anioBaja, subsidioDof: SUBSIDIO[anioBaja].dof,
         exenciones: { aguinaldo: r2(exAg), primaVac: r2(exPV), separacion: r2(exSep), aniosEx: aniosEx },
         base: r2(base), mensual: r2(mensual), pagado: r2(pagado), diasMes: diasMes, devengados: r2(devengados), sueldoSobreTope: mensual > TOPE_SUBSIDIO, mes: r2(mes), tope: TOPE_SUBSIDIO,
         isrTarifaMes: r2(isrTarifa(mes)), isrTarifaSueldo: r2(isrTarifa(mensual)),
@@ -290,5 +319,5 @@
     return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(n || 0);
   }
 
-  root.Finiquito = { calcular: calcular, mx: mx, isrTarifa: isrTarifa, diasVacaciones: diasVacaciones, BAJA_DESDE: BAJA_DESDE, BAJA_HASTA: BAJA_HASTA, SM_2026: SM_2026 };
+  root.Finiquito = { calcular: calcular, mx: mx, isrTarifa: isrTarifa, diasVacaciones: diasVacaciones, BAJA_DESDE: BAJA_DESDE, BAJA_HASTA: BAJA_HASTA, SM: SM };
 })(typeof globalThis !== "undefined" ? globalThis : this);

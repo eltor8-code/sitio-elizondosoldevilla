@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calculadora de finiquito y liquidación 2026 con ISR | Elizondo Soldevilla</title>
-<meta name="description" content="Calcule el finiquito o la liquidación de un trabajador en 2026: renuncia, despido justificado o injustificado, con vacaciones, aguinaldo, prima de antigüedad, indemnización, ISR estimado y neto. Cada concepto con su artículo.">
+<title>Calculadora de finiquito y liquidación 2026 y 2027 con ISR | Elizondo Soldevilla</title>
+<meta name="description" content="Calcule el finiquito o la liquidación de un trabajador, con los valores de 2026 y de enero de 2027: renuncia, despido justificado o injustificado, con vacaciones, aguinaldo, prima de antigüedad, indemnización, ISR estimado y neto. Cada concepto con su artículo.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0E1B2E">
 <link rel="canonical" href="https://elizondosoldevilla.com/calculadora-finiquito.html">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="es_MX">
-<meta property="og:title" content="Calculadora de finiquito y liquidación 2026">
-<meta property="og:description" content="Calcule el finiquito o la liquidación de un trabajador en 2026: renuncia, despido justificado o injustificado, con vacaciones, aguinaldo, prima de antigüedad, indemnización, ISR estimado y neto. Cada concepto con su artículo.">
+<meta property="og:title" content="Calculadora de finiquito y liquidación 2026 y 2027">
+<meta property="og:description" content="Calcule el finiquito o la liquidación de un trabajador, con los valores de 2026 y de enero de 2027: renuncia, despido justificado o injustificado, con vacaciones, aguinaldo, prima de antigüedad, indemnización, ISR estimado y neto. Cada concepto con su artículo.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%96%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/sitio.css">
 </head>
@@ -82,7 +82,7 @@
 
       <div class="campos">
         <div class="campo"><label for="ingreso">Fecha de ingreso</label><input id="ingreso" type="date" required></div>
-        <div class="campo"><label for="baja">Fecha de baja (en 2026)</label><input id="baja" type="date" min="2026-01-01" max="2026-12-31" required></div>
+        <div class="campo"><label for="baja">Fecha de baja (hasta el 31 de enero de 2027)</label><input id="baja" type="date" min="2026-01-01" max="2027-01-31" required></div>
         <div class="campo"><label for="salario">Salario</label><input id="salario" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 12000" required></div>
         <div class="campo"><label for="periodo">El salario es</label><select id="periodo"><option value="mensual">Mensual</option><option value="semanal">Semanal</option><option value="diario">Diario</option></select></div>
         <div class="campo"><label for="zona">Lugar de trabajo</label><select id="zona"><option value="general">Resto del país (incluye San Luis Potosí)</option><option value="zlfn">Zona Libre de la Frontera Norte</option></select></div>
@@ -99,7 +99,7 @@
           <div class="campo campo--ancho"><label for="otras">Otras percepciones gravadas pendientes (bonos, comisiones)</label><input id="otras" type="number" min="0" step="0.01" placeholder="0"></div>
         </div>
         <ul class="casillas">
-          <li><label class="casilla"><input type="checkbox" id="aguinaldoPagado"><span><b>El aguinaldo de 2026 ya se le pagó</b></span></label></li>
+          <li><label class="casilla"><input type="checkbox" id="aguinaldoPagado"><span><b>El aguinaldo <span id="anioAguinaldo">del año de la baja</span> ya se le pagó</b></span></label></li>
           <li id="filaVeinte" hidden><label class="casilla"><input type="checkbox" id="veinteDias"><span><b>Incluir veinte días por año de servicios</b><small>Solo si el patrón queda eximido de reinstalar o el trabajador rescinde por causa del patrón (Arts. 49, 50 y 52 LFT)</small></span></label></li>
         </ul>
       </details>
@@ -110,7 +110,7 @@
 
     <div class="resumen calc-res" id="resultado" hidden aria-live="polite"></div>
 
-    <p class="aviso-legal">Estimación orientativa con la Ley Federal del Trabajo (última reforma DOF 14-may-2026), la Ley del Impuesto sobre la Renta (última reforma DOF 13-nov-2026), la tarifa mensual del Anexo 8 de la Resolución Miscelánea Fiscal para 2026 (DOF 28-dic-2025), el decreto del subsidio para el empleo (DOF 1-may-2024, reformado DOF 31-dic-2025), el salario mínimo 2026 (DOF 9-dic-2025) y la UMA 2026 (DOF 9-ene-2026). Las exenciones del ISR que la ley expresa en salarios mínimos se calculan con UMA, conforme al Tercero transitorio del decreto de reforma constitucional en materia de desindexación del salario mínimo (DOF 27-ene-2016). La prima de antigüedad se calcula con el salario que percibía el trabajador al terminar la relación (jurisprudencia 2a./J. 48/2011, registro digital 162319); aquí se toma el salario diario, sin integrar, con piso de un salario mínimo y tope del doble del salario mínimo general (Arts. 162 fr. II, 485 y 486 LFT). Para el trabajador de salario mínimo no se estima el ISR. Supone un contrato por tiempo indeterminado. No es un convenio: todo convenio o liquidación, para ser válido, debe hacerse por escrito, con la relación de los hechos y de los derechos que comprende, y se ratifica ante el Centro de Conciliación o el Tribunal, según corresponda (Art. 33 LFT). No sustituye la revisión del caso concreto.</p>
+    <p class="aviso-legal">Estimación orientativa con la Ley Federal del Trabajo (última reforma DOF 14-may-2026), la Ley del Impuesto sobre la Renta (última reforma DOF 13-nov-2026), la tarifa mensual del Anexo 8 de la Resolución Miscelánea Fiscal para 2026 (DOF 28-dic-2025) y para 2027 (DOF 29-dic-2026), el decreto del subsidio para el empleo (DOF 1-may-2024, reformado DOF 31-dic-2025 y 28-dic-2026), el salario mínimo 2026 (DOF 9-dic-2025) y 2027 (DOF 21-dic-2026) y la UMA 2026 (DOF 9-ene-2026), que se aplica hasta el 31 de enero de 2027. Las exenciones del ISR que la ley expresa en salarios mínimos se calculan con UMA, conforme al Tercero transitorio del decreto de reforma constitucional en materia de desindexación del salario mínimo (DOF 27-ene-2016). La prima de antigüedad se calcula con el salario que percibía el trabajador al terminar la relación (jurisprudencia 2a./J. 48/2011, registro digital 162319); aquí se toma el salario diario, sin integrar, con piso de un salario mínimo y tope del doble del salario mínimo general (Arts. 162 fr. II, 485 y 486 LFT). Para el trabajador de salario mínimo no se estima el ISR. Supone un contrato por tiempo indeterminado. No es un convenio: todo convenio o liquidación, para ser válido, debe hacerse por escrito, con la relación de los hechos y de los derechos que comprende, y se ratifica ante el Centro de Conciliación o el Tribunal, según corresponda (Art. 33 LFT). No sustituye la revisión del caso concreto.</p>
   </div>
 </section>
 

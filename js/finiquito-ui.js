@@ -10,6 +10,13 @@
 
   function tipo() { return forma.querySelector('input[name="tipo"]:checked').value; }
   function sincroniza() { $("filaVeinte").hidden = tipo() !== "injustificado"; if (tipo() !== "injustificado") $("veinteDias").checked = false; }
+  // La casilla del aguinaldo habla siempre del año de la baja.
+  function sincronizaAnio() {
+    var y = $("baja").value.slice(0, 4);
+    $("anioAguinaldo").textContent = y === "2026" || y === "2027" ? "de " + y : "del año de la baja";
+  }
+  $("baja").addEventListener("change", sincronizaAnio);
+  sincronizaAnio();
   forma.addEventListener("change", sincroniza);
   sincroniza();
 
@@ -69,8 +76,8 @@
       h += "<h3>Cómo se estimó el ISR</h3><ul>";
       h += "<li>Exento: aguinaldo " + mx(x.exenciones.aguinaldo) + " (hasta 30 UMA) y prima vacacional " + mx(x.exenciones.primaVac) + " (hasta 15 UMA), por año de calendario, Art. 93 fr. XIV LISR. UMA diaria aplicada: " + mx(x.uma.diaria) + ".</li>";
       h += "<li>Lo gravado del finiquito (vacaciones, salarios devengados, otras percepciones y la parte del aguinaldo y la prima vacacional que pasa de la exención): " + mx(x.base) + ". Se sumó al sueldo del mes de la baja ya pagado en nómina, " + mx(x.pagado) + " (" + x.diasMes + " día(s) de sueldo del mes de la baja, con mes de 30 días" + (x.devengados > 0 ? ", menos los días devengados que se pagan aquí" : "") + "): ingreso del mes " + mx(x.mes) + ".</li>";
-      h += "<li>" + (x.subMes > 0 ? "Ni el ingreso del mes ni el sueldo mensual pasan de " + mx(x.tope) + ", así que se resta el subsidio para el empleo por los " + x.diasMes + " día(s) del mes: " + mx(x.subMes) + " (el mensual es de " + mx(x.subsidioMax) + "; decreto del subsidio para el empleo, DOF 1-may-2024, reformado DOF 31-dic-2025)." : (x.sueldoSobreTope ? "El sueldo mensual" : "El ingreso del mes") + " pasa de " + mx(x.tope) + ": no se resta subsidio para el empleo (decreto del subsidio para el empleo, DOF 1-may-2024, reformado DOF 31-dic-2025).") + "</li>";
-      h += "<li>ISR del mes con la tarifa mensual 2026" + (x.subMes > 0 ? ", ya restado el subsidio" : "") + ": " + mx(x.isrMes) + ". Retención estimada del sueldo ya pagado en nómina (la del sueldo mensual, en proporción a los días pagados): " + mx(x.isrSueldo) + ". " + (x.isrSueldo > x.isrMes ? "La retención ya hecha cubre el ISR del mes; el finiquito no agrega retención por este concepto." : "Lo que agrega el finiquito: " + mx(x.isrOrd) + ".") + "</li>";
+      h += "<li>" + (x.subMes > 0 ? "Ni el ingreso del mes ni el sueldo mensual pasan de " + mx(x.tope) + ", así que se resta el subsidio para el empleo por los " + x.diasMes + " día(s) del mes: " + mx(x.subMes) + " (el mensual es de " + mx(x.subsidioMax) + "; decreto del subsidio para el empleo, DOF 1-may-2024, reformado DOF " + x.subsidioDof + ")." : (x.sueldoSobreTope ? "El sueldo mensual" : "El ingreso del mes") + " pasa de " + mx(x.tope) + ": no se resta subsidio para el empleo (decreto del subsidio para el empleo, DOF 1-may-2024, reformado DOF " + x.subsidioDof + ").") + "</li>";
+      h += "<li>ISR del mes con la tarifa mensual " + x.anio + (x.subMes > 0 ? ", ya restado el subsidio" : "") + ": " + mx(x.isrMes) + ". Retención estimada del sueldo ya pagado en nómina (la del sueldo mensual, en proporción a los días pagados): " + mx(x.isrSueldo) + ". " + (x.isrSueldo > x.isrMes ? "La retención ya hecha cubre el ISR del mes; el finiquito no agrega retención por este concepto." : "Lo que agrega el finiquito: " + mx(x.isrOrd) + ".") + "</li>";
       if (x.exenciones.separacion > 0 || x.gravSep > 0) {
         h += "<li>Pagos por separación: exento " + mx(x.exenciones.separacion) + " (90 UMA por " + x.exenciones.aniosEx + " año(s) de servicio; la fracción de más de seis meses cuenta como año, Art. 93 fr. XIII LISR)";
         h += x.gravSep > 0 ? "; gravado " + mx(x.gravSep) + ", ISR " + mx(x.isrSep) + ". " + esc(x.metodo) + "</li>" : "; no queda parte gravada.</li>";
