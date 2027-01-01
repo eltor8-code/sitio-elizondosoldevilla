@@ -10,7 +10,7 @@
     --papel:      #FFFFFF;
     --texto:      #0E1B2E;
     --gris:       #4E5867;
-    --gris-tenue: #6E7888;
+    --gris-tenue: #5F6979;
     --regla:      rgba(14, 27, 46, .12);
     --sombra:     0 1px 2px rgba(14,27,46,.06), 0 8px 24px rgba(14,27,46,.07);
 
@@ -67,8 +67,8 @@
   .btn--oro:hover { background: var(--oro-claro); }
   .btn--claro { border-color: rgba(255,255,255,.55); color: #fff; }
   .btn--claro:hover { background: rgba(255,255,255,.12); border-color: #fff; }
-  .btn--whats { background: #1FA855; color: #fff; }
-  .btn--whats:hover { background: #178A45; }
+  .btn--whats { background: #157F3F; color: #fff; }
+  .btn--whats:hover { background: #0F6A33; }
   .btn--marino { background: var(--marino); color: #fff; }
   .btn--marino:hover { background: var(--marino-3); }
   @media (prefers-color-scheme: dark) {
@@ -219,7 +219,7 @@
   .seccion { padding: 5.5rem 0; }
   .seccion--papel { background: var(--papel); }
   .cabeza { max-width: 44rem; margin-bottom: 2.75rem; }
-  .cabeza .rotulo { color: var(--oro-hondo); }
+  .cabeza .rotulo, .seccion--papel .rotulo { color: var(--oro-hondo); }
   .titulo { margin: 0; font: 700 clamp(1.7rem, 3.4vw, 2.35rem)/1.18 var(--serif); letter-spacing: -.005em; text-wrap: balance; }
   .intro { margin: 1rem 0 0; color: var(--gris); font-size: 1.05rem; }
   @media (max-width: 640px) { .seccion { padding: 4rem 0; } }
