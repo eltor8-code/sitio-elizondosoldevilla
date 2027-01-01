@@ -46,6 +46,29 @@
   var idioma = (document.documentElement.lang || "es").slice(0, 2);
   var T = TXT[idioma] || TXT.es;
 
+  // --- contador de visitas (GoatCounter): sin cookies; nunca recibe lo escrito en los formularios ---
+  // Apagado mientras CONTADOR esté vacío. Solo cuenta en el sitio publicado.
+  var CONTADOR = "elizondosoldevilla";      // código de la cuenta: CODIGO.goatcounter.com
+  var contando = !!CONTADOR && /^(www\.)?elizondosoldevilla\.com$/.test(location.hostname);
+  function cuentaClic(nombre) {
+    if (!contando || !window.goatcounter || !window.goatcounter.count) return;
+    window.goatcounter.count({ path: nombre, title: nombre + " en " + location.pathname, event: true });
+  }
+  if (contando) {
+    window.goatcounter = { path: function () { return location.pathname; } };  // sin parámetros de la dirección
+    var gc = document.createElement("script");
+    gc.async = true; gc.src = "https://gc.zgo.at/count.js";
+    gc.setAttribute("data-goatcounter", "https://" + CONTADOR + ".goatcounter.com/count");
+    document.head.appendChild(gc);
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      if (a.href.indexOf("https://wa.me/") === 0) cuentaClic("clic-whatsapp");
+      else if (a.protocol === "tel:") cuentaClic("clic-telefono");
+      else if (a.protocol === "mailto:") cuentaClic("clic-correo");
+    });
+  }
+
   function linkWhats(msg) { return "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(msg); }
 
   // --- enlaces de WhatsApp ---
@@ -174,6 +197,7 @@
         return;
       }
       error.classList.remove("visible");
+      cuentaClic(via === "correo" ? "formulario-correo" : "formulario-whatsapp");
       var cuerpo =
         T.nombre + ": " + v("f-nombre") +
         (v("f-empresa") ? "\n" + T.empresa + ": " + v("f-empresa") : "") +
@@ -235,9 +259,11 @@
         (n ? "\nNombre: " + n : "") + (em ? "\nEmpresa: " + em : "") + "\n\n" + textoPlano;
     };
     document.getElementById("d-whats").addEventListener("click", function () {
+      cuentaClic("diagnostico-whatsapp");
       window.open(linkWhats(mensaje()), "_blank", "noopener");
     });
     document.getElementById("d-correo").addEventListener("click", function () {
+      cuentaClic("diagnostico-correo");
       var em = document.getElementById("d-empresa").value.trim();
       window.location.href = "mailto:" + CORREO + "?subject=" +
         encodeURIComponent("Diagnóstico preventivo" + (em ? " — " + em : "")) + "&body=" + encodeURIComponent(mensaje());
